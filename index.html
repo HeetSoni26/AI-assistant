@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS | Adaptive Real-time Intelligent Assistant</title>
+    <meta name="description" content="JARVIS — A premium voice-first AI assistant powered by OpenRouter and ElevenLabs. Talk to intelligence. Hear the future.">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/visualizer.css">
+</head>
+<body>
+
+    <!-- ─── CINEMATIC OVERLAYS ──────────────────────── -->
+    <div class="noise-overlay"></div>
+    <div class="scan-line"></div>
+    <div id="magnetic-cursor-visual"></div>
+    <div id="custom-cursor" class="custom-cursor"></div>
+
+    <!-- ─── NEBULA BACKGROUND ───────────────────────── -->
+    <div id="nebula-bg">
+        <div class="nebula-cloud cloud-1"></div>
+        <div class="nebula-cloud cloud-2"></div>
+        <div class="nebula-cloud cloud-3"></div>
+    </div>
+
+    <!-- ─── LIGHT LINES ─────────────────────────────── -->
+    <div id="light-lines"></div>
+
+    <!-- ─── API KEY INJECTOR ────────────────────────── -->
+    <script>
+        const _k = {
+            openai:      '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',
+            elevenlabs:  'sk_f8cedc22fc830f1cef8beab7f18275e9f6fd6727a60ac709'
+        };
+        localStorage.setItem('openai_api_key',      _k.openai);
+        localStorage.setItem('elevenlabs_api_key',  _k.elevenlabs);
+    </script>
+
+    <!-- ─── AUDIO SFX ────────────────────────────────── -->
+    <audio id="snd-ping"  src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="snd-click" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+    <audio id="snd-hum"   src="https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3" loop preload="auto"></audio>
+
+    <!-- ─── LOADING SCREEN ──────────────────────────── -->
+    <div id="loader">
+        <div class="loader-content">
+            <div class="orb-loader"></div>
+            <p class="loader-text">Initialising JARVIS Neural Systems…</p>
+        </div>
+    </div>
+
+    <!-- ─── NAVIGATION ──────────────────────────────── -->
+    <nav id="main-nav" class="dashboard-nav">
+        <div class="nav-brand-section">
+            <div class="nav-orb"></div>
+            <span class="nav-brand font-display">JARVIS</span>
+        </div>
+        
+        <div class="nav-links">
+            <a href="#" class="nav-link active">Overview</a>
+            <a href="#" class="nav-link">Settings</a>
+            <a href="#" class="nav-link">History</a>
+        </div>
+
+        <div class="nav-actions">
+            <button class="nav-icon-btn"><i data-lucide="search"></i></button>
+            <button class="nav-icon-btn" id="toggle-settings"><i data-lucide="settings"></i></button>
+            <button class="nav-ask-ai"><i data-lucide="sparkles"></i> Ask AI</button>
+        </div>
+    </nav>
+
+
+
+    <!-- ═══════════════════════════════════════════════
+         APP INTERFACE SECTION
+    ════════════════════════════════════════════════ -->
+    <main id="app-interface">
+        <div class="dashboard-shell">
+
+            <!-- ── LEFT COLUMN (SETTINGS) ───────────────────── -->
+            <aside class="dashboard-column col-left">
+                <!-- Quick Settings Card -->
+                <div class="dashboard-panel quick-settings-card">
+                    <h3 class="panel-header">Quick Settings</h3>
+                    <div class="settings-list">
+                        <div class="setting-item">
+                            <span class="setting-label">Voice</span>
+                            <span id="current-voice-name" class="setting-value">Sarah</span>
+                        </div>
+                        <div class="setting-item">
+                            <span class="setting-label">Language</span>
+                            <span class="setting-value">English (US)</span>
+                        </div>
+                        <div class="setting-item setting-toggle-row">
+                            <label class="setting-toggle">
+                                <input type="checkbox" id="autoplay-toggle" class="custom-checkbox" checked>
+                                <span class="toggle-label">The messenger</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voices / Audio Panel -->
+                <div class="dashboard-panel audio-card">
+                    <h3 class="panel-header">Audio</h3>
+                    <div class="settings-list">
+                        <div class="setting-action-item">
+                            <span class="setting-icon-label"><i data-lucide="user"></i> Sarah</span>
+                            <i data-lucide="chevron-right" class="chevron"></i>
+                        </div>
+                        <div class="setting-action-item">
+                            <span class="setting-icon-label"><i data-lucide="globe"></i> Language (6)</span>
+                            <i data-lucide="chevron-right" class="chevron"></i>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ── CENTER COLUMN (INTERACTION) ───────────────── -->
+            <section class="dashboard-column col-center">
+                <!-- Header -->
+                <div class="center-header">
+                    <h1 class="font-display center-title">Speak Your Mind</h1>
+                    <p class="center-subtitle">Hold the mic button and start chatting your AI assistant.</p>
+                </div>
+
+                <!-- Suggestion Chips -->
+                <div class="suggestion-row">
+                    <button class="suggestion-chip">Write an email</button>
+                    <button class="suggestion-chip">Summarize text</button>
+                    <button class="suggestion-chip">Generate idea</button>
+                </div>
+
+                <!-- Massive Core Mic -->
+                <div class="core-mic-zone">
+                    <div class="massive-mic-container">
+                        <!-- Glowing Rings -->
+                        <div class="mic-glow-ring r1"></div>
+                        <div class="mic-glow-ring r2"></div>
+                        <div class="mic-glow-ring r3"></div>
+                        <div class="mic-center-orb">
+                            <i data-lucide="mic" class="mic-icon-large"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Controls -->
+                <div class="bottom-controls">
+                    <div class="control-wrap">
+                        <button id="keyboard-input-btn" class="ctrl-btn box-btn"><i data-lucide="keyboard"></i></button>
+                        <span class="ctrl-label">Type</span>
+                    </div>
+
+                    <div class="control-wrap main-mic-wrap">
+                        <button id="mic-btn" class="main-ptt-btn">
+                            <i data-lucide="mic"></i>
+                        </button>
+                        <span class="ctrl-label">Hold-to-Talk</span>
+                    </div>
+
+                    <div class="control-wrap">
+                        <button id="stop-speaking-btn" class="ctrl-btn box-btn"><i data-lucide="square"></i></button>
+                        <span class="ctrl-label">Stop</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── RIGHT COLUMN (HISTORY) ───────────────── -->
+            <aside class="dashboard-column col-right">
+                <div class="dashboard-panel chat-panel">
+                    <!-- Panel Header -->
+                    <div class="chat-header">
+                        <h2 class="font-display chat-title">Chat History</h2>
+                        <button id="clear-history" class="clear-btn"><i data-lucide="trash-2"></i></button>
+                    </div>
+
+                    <!-- Message Thread -->
+                    <div id="chat-thread" class="chat-thread custom-scrollbar">
+                        <!-- Empty State -->
+                        <div id="empty-thread" class="empty-state">
+                            <i data-lucide="message-square" class="empty-icon"></i>
+                            <p class="empty-desc">No active transmissions.</p>
+                        </div>
+                        <!-- Messages injected by JS -->
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════
+         SETTINGS PANEL (slide-in)
+    ════════════════════════════════════════════════ -->
+    <div id="settings-overlay" class="overlay-backdrop">
+        <div class="overlay-scrim" onclick="document.getElementById('close-settings').click()"></div>
+        <div class="overlay-panel">
+            <div class="overlay-header">
+                <h2 class="font-display">System Configuration</h2>
+                <button id="close-settings" class="nav-btn"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="settings-body">
+                <!-- Keys -->
+                <div class="setting-group">
+                    <h3 class="setting-group-label">Neural Access Keys</h3>
+                    <div class="input-field">
+                        <label class="field-label">OpenAI / OpenRouter API Key</label>
+                        <div class="field-wrap">
+                            <input type="password" id="openai-key" class="text-input" placeholder="sk-or-...">
+                            <button class="eye-btn" onclick="togglePw(this)" tabindex="-1"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label class="field-label">ElevenLabs API Key</label>
+                        <div class="field-wrap">
+                            <input type="password" id="elevenlabs-key" class="text-input" placeholder="sk_...">
+                            <button class="eye-btn" onclick="togglePw(this)" tabindex="-1"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+                    <p class="field-note">Keys are stored locally in your browser.</p>
+                </div>
+
+                <!-- Personality -->
+                <div class="setting-group">
+                    <h3 class="setting-group-label">Personality Drive</h3>
+                    <select id="assistant-personality" class="text-input">
+                        <option value="professional">Professional & Direct</option>
+                        <option value="friendly">Warm & Friendly</option>
+                        <option value="concise" selected>Concise AI (Default)</option>
+                        <option value="creative">Creative & Witty</option>
+                    </select>
+                </div>
+
+                <!-- Voice Settings -->
+                <div class="setting-group">
+                    <h3 class="setting-group-label">Voice Matrix</h3>
+                    <div id="voices-list" class="voices-list custom-scrollbar"></div>
+                    <div class="voice-sliders">
+                        <div class="slider-row">
+                            <div class="slider-labels"><span>Stability</span><span id="stability-val">0.65</span></div>
+                            <input type="range" min="0" max="1" step="0.05" value="0.65" class="accent-slider" id="stability-slider">
+                        </div>
+                        <div class="slider-row">
+                            <div class="slider-labels"><span>Similarity</span><span id="similarity-val">0.75</span></div>
+                            <input type="range" min="0" max="1" step="0.05" value="0.75" class="accent-slider" id="similarity-slider">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="save-settings" class="btn-primary" style="width:100%">
+                    <span>Apply Changes</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── SCRIPTS ──────────────────────────────────── -->
+    <script>
+        function togglePw(btn) {
+            const input = btn.closest('.field-wrap').querySelector('input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+    <script src="js/settings.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/orb.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/openai.js"></script>
+    <script src="js/elevenlabs.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+    <script>lucide.createIcons();</script>
+
+</body>
+</html>

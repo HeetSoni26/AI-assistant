@@ -1,0 +1,150 @@
+/* JARVIS — Cinematic Animations & Keyframes */
+
+/* ─────────────────────────────────────────
+   MESSAGE SLIDE-IN (premium spring physics)
+   ───────────────────────────────────────── */
+.message-enter-user {
+    animation: slide-in-right 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.message-enter-aria {
+    animation: slide-in-left 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+@keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(30px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(0)    scale(1); }
+}
+
+@keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-30px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(0)     scale(1); }
+}
+
+/* ─────────────────────────────────────────
+   ORB STATE GLOW (CSS fallback)
+   ───────────────────────────────────────── */
+.orb-glow-listening { filter: drop-shadow(0 0 24px #3B82F6); }
+.orb-glow-thinking  { filter: drop-shadow(0 0 24px #F59E0B); }
+.orb-glow-speaking  { filter: drop-shadow(0 0 24px #EC4899); }
+
+/* ─────────────────────────────────────────
+   FADE-IN UTILITY
+   ───────────────────────────────────────── */
+.fade-in {
+    opacity: 0;
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* ─────────────────────────────────────────
+   FLOAT (hero orb idle breathe)
+   ───────────────────────────────────────── */
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-12px); }
+}
+
+.animate-float {
+    animation: float 5s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────
+   GRADIENT TEXT SHIMMER
+   ───────────────────────────────────────── */
+@keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position:  200% center; }
+}
+
+.gradient-shimmer {
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary), var(--primary));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+}
+
+/* ─────────────────────────────────────────
+   NEURAL PULSE (status indicator)
+   ───────────────────────────────────────── */
+@keyframes neural-pulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 currentColor;
+    }
+    50% {
+        opacity: 0.85;
+        box-shadow: 0 0 0 5px transparent;
+    }
+}
+
+.status-dot {
+    animation: neural-pulse 2s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────
+   MIC BUTTON (active recording state)
+   ───────────────────────────────────────── */
+#mic-btn.active {
+    background: linear-gradient(135deg, #EC4899, #9333EA) !important;
+    box-shadow: 0 0 40px rgba(236, 72, 153, 0.5),
+                0 0 80px rgba(236, 72, 153, 0.15);
+}
+
+/* ─────────────────────────────────────────
+   BACKGROUND SCAN LINE (data-stream feel)
+   ───────────────────────────────────────── */
+@keyframes scan-line {
+    from { transform: translateY(-100%); }
+    to   { transform: translateY(100vh); }
+}
+
+.scan-line {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to bottom,
+        transparent 0%,
+        rgba(124, 58, 237, 0.015) 50%,
+        transparent 100%);
+    height: 30%;
+    pointer-events: none;
+    z-index: 9997;
+    animation: scan-line 8s linear infinite;
+}
+
+/* ─────────────────────────────────────────
+   SCROLL INDICATOR (breathing chevron)
+   ───────────────────────────────────────── */
+@keyframes scroll-breath {
+    0%, 100% { opacity: 0.4; transform: translateY(0); }
+    50%       { opacity: 1;   transform: translateY(4px); }
+}
+
+#scroll-indicator > div {
+    animation: scroll-breath 2s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────
+   PANEL ENTRANCE (app-interface reveal)
+   ───────────────────────────────────────── */
+@keyframes panel-rise {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   GLASS SHIMMER BORDER (on hover)
+   ───────────────────────────────────────── */
+@keyframes border-glow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.1); }
+    50%       { box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 0 20px rgba(124, 58, 237, 0.1); }
+}
+
+.glass-panel:hover {
+    animation: border-glow 3s ease-in-out infinite;
+}
