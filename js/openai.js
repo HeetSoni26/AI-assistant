@@ -43,21 +43,27 @@ class AIManager {
         ];
 
         try {
-            const apiURL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-                ? 'http://localhost:8000/api/chat' 
-                : '/api/chat';
+            if (!this.apiKey) {
+                throw new Error("No OpenAI API key found. Please add it in the settings panel.");
+            }
 
-            const response = await fetch(apiURL, {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages })
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${this.apiKey}`
+                },
+                body: JSON.stringify({ 
+                    model: 'gpt-4o', // Or gpt-3.5-turbo
+                    messages: messages,
+                    max_tokens: 150
+                })
             });
             
             const data = await response.json();
 
             if (!response.ok) {
-                // Return descriptive error from OpenAI
-                const errorMsg = data.error?.message || data.detail || "Neural Network Request Failed";
+                const errorMsg = data.error?.message || "Neural Network Request Failed";
                 throw new Error(errorMsg);
             }
             

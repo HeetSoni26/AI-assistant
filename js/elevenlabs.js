@@ -35,28 +35,9 @@ class VoiceManager {
         try {
             let audioBlob;
             
-            // Attempt proxy call
-            try {
-                const apiURL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-                    ? 'http://localhost:8000/api/speak' 
-                    : '/api/speak';
-
-                const response = await fetch(apiURL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        text,
-                        voiceId: this.currentVoiceId,
-                        settings: this.settings
-                    })
-                });
-                
-                if (!response.ok) throw new Error("Proxy response not OK");
-                audioBlob = await response.blob();
-            } catch (e) {
-                if (!this.apiKey) {
-                    throw new Error("No ElevenLabs API key found. Please add it in the settings panel.");
-                }
+            if (!this.apiKey) {
+                throw new Error("No ElevenLabs API key found. Please add it in the settings panel.");
+            }
 
                 const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${this.currentVoiceId}`, {
                     method: 'POST',
@@ -77,7 +58,7 @@ class VoiceManager {
                 }
 
                 audioBlob = await response.blob();
-            }
+            
 
             const audioUrl = URL.createObjectURL(audioBlob);
             
